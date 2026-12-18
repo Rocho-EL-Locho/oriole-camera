@@ -1,0 +1,143 @@
+struct SensorInfo 0x28
+0x00 char * make
+0x08 char * device
+0x10 int sensor_id
+0x14 float max_analog_gain
+0x18 float frame_readout_time_ms
+0x1c float min_iso
+0x20 float f_number
+struct HalAeStats 0x90
+0x00 int white_level_for_stats
+0x04 uint bg_region_h_num
+0x08 uint bg_region_v_num
+0x10 uint * sum_r
+0x18 uint * sum_gr
+0x20 uint * sum_gb
+0x28 uint * sum_b
+0x30 ushort * cnt_r
+0x38 ushort * cnt_gr
+0x40 ushort * cnt_gb
+0x48 ushort * cnt_b
+0x50 uint * sat_sum_r
+0x58 uint * sat_sum_b
+0x60 uint * sat_sum_gr
+0x68 uint * sat_sum_gb
+0x70 ushort * sat_cnt_r
+0x78 ushort * sat_cnt_gr
+0x80 ushort * sat_cnt_gb
+0x88 ushort * sat_cnt_b
+struct HalWeightedNormalizedRect 0x14
+0x00 float x0
+0x04 float x1
+0x08 float y0
+0x0c float y1
+0x10 float weight
+struct HalFaceInfo 0x14
+0x00 float x
+0x04 float y
+0x08 float size
+0x0c uint unk0c
+0x10 uint unk10
+struct ProcessAeStatsOutput 0x38
+0x00 float final_short_tet
+0x04 float final_long_tet
+0x08 float final_portrait_tet
+0x0c float ideal_short_tet
+0x10 float ideal_long_tet
+0x14 float ideal_portrait_tet
+0x18 float predicted_image_brightness
+0x1c float log_scene_brightness
+0x20 float pure_fraction_of_pixels
+0x24 float weighted_fraction_of_pixels
+0x28 float motion_magnitude_pix
+0x2c float metering_interval_ms
+0x30 float filtered_motion_speed_pix_per_ms
+0x34 float safe_underexposure
+struct MotionMeteringStatsConfigResult 0x74
+0x00 int roi_x0
+0x04 int roi_y0
+0x08 int grid_width
+0x0c int grid_height
+0x10 int downscale
+0x14 int[4] luma_coeffs_rggb
+0x24 int filter_shift
+0x28 int[19] filter_coeffs
+struct MotionMeteringStatsData 0x10
+0x00 short * data
+0x08 int width
+0x0c int height
+struct SegmentationMask 0x10
+0x00 byte * data
+0x08 int width
+0x0c int height
+struct ExposureFactorizationOverrides 0x18
+0x00 float min_exposure_time_ms
+0x04 float max_exposure_time_ms
+0x08 float max_motion_blur_rel
+0x0c float max_gain_to_limit_exposure
+0x10 float gain_at_max_exposure
+0x14 float max_overall_gain
+struct MotionEstimationOutput 0x10
+0x00 float * motion_map
+0x08 float value08
+struct RegionOfInterest 0x18
+0x00 int image_width
+0x04 int image_height
+0x08 int x0
+0x0c int y0
+0x10 int crop_width
+0x14 int crop_height
+struct MotionMeteringStatsConfigRequest 0x70
+0x00 int roi_x0
+0x04 int roi_y0
+0x08 int grid_width
+0x0c int grid_height
+0x10 int downscale
+0x14 float[4] luma_coeffs_rggb
+0x24 float[19] filter_coeffs
+sig 0x2b76a0 int | SensorInfo * si, float viewfinder_display_tet, float max_underexposure, float max_hdr_ratio_override, float manual_short_tet, float manual_long_tet, float manual_portrait_tet, float night_factor, float exposure_time_ms, float gain_applied_so_far, long timestamp_ns, float * wb_gains_rggb, float * rgb2rgb, HalWeightedNormalizedRect * rects, int rect_count, HalFaceInfo * faces, int face_count, int ux_mode, int log_level, HalAeStats * stats, bool motion_metering_enable, MotionMeteringStatsConfigResult * mm_cfg, MotionMeteringStatsData * mm_data, SegmentationMask * seg, ProcessAeStatsOutput * out
+sig 0x2bcd9c int | SensorInfo * si, int ux_mode, int log_level, float short_tet, float long_tet, float min_exposure_time_ms, float max_exposure_time_ms, bool use_motion_tet_model, bool time_from_long_tet, float night_factor, ExposureFactorizationOverrides * ovr, float * out_exposure_time_ms, float * out_overall_gain
+sig 0x2bd270 bool | RegionOfInterest * roi, int log_level, MotionMeteringStatsConfigRequest * req
+sig 0x2bd870 bool | SensorInfo * si, float exposure_time_ms, float gain_applied_so_far, long timestamp_ns, int log_level, HalAeStats * stats, MotionMeteringStatsConfigResult * mm_cfg, MotionMeteringStatsData * mm_data, MotionEstimationOutput * out
+struct ShotAe 0x20
+0x00 float ideal_tet
+0x04 float final_tet
+struct AeResults 0x70
+0x00 ShotAe short_shot
+0x20 ShotAe long_shot
+0x40 ShotAe portrait_shot
+0x60 float predicted_image_brightness
+struct AeOptions 0x90
+0x00 int unk00
+0x04 int ux_mode
+0x08 byte flag08
+0x09 byte flag09
+0x0c float f2_param
+0x10 float night_factor
+0x14 float manual_short_tet
+0x18 float manual_long_tet
+0x1c int unk1c
+0x20 float[4] wb_gains
+0x30 float[9] rgb2rgb
+0x54 float unk54
+0x58 float raw_tet
+0x60 void * rects_begin
+0x68 void * rects_end
+0x70 void * rects_cap
+0x78 void * faces_begin
+0x80 void * faces_end
+0x88 void * faces_cap
+sig 0x2e320c bool | void * helper, void * aestats, AeOptions * opts, float * shot_range, AeResults * res
+sig 0x2e4cd8 bool | void * helper, void * aestats, AeOptions * opts, float * shot_range, AeResults * res
+sig 0x2e3a5c bool | void * helper, void * aein, AeOptions * opts, float * range, AeResults * res
+sig 0x2e4990 void | void * helper, void * aein, bool flag, float * range, AeResults * res
+sig 0x2e4028 void | float x, void * helper, void * aein, AeOptions * opts, float * range, AeResults * res
+struct FactorizeOpts 0x14
+0x00 float min_exposure_time_ms
+0x04 float max_exposure_time_ms
+0x08 float tuning_val
+0x0c byte b1_flag
+0x0d byte flag_0d
+0x0e byte verbose
+0x10 int method
+sig 0x2fdbd8 float | void * tetmodel, FactorizeOpts * opts, float short_tet, float long_tet, float p2, float p3, void * p4

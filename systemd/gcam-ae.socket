@@ -1,0 +1,10 @@
+[Unit]
+Description=Google's auto exposure (gcam AE) for the camera, on demand
+
+[Socket]
+ListenStream=/run/gcam-ae.sock
+SocketMode=0660
+SocketGroup=video
+
+[Install]
+WantedBy=sockets.target

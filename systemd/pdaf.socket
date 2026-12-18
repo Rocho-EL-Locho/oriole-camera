@@ -1,0 +1,10 @@
+[Unit]
+Description=Google's phase-detection autofocus (PDAF) for the main camera, on demand
+
+[Socket]
+ListenStream=/run/pdaf.sock
+SocketMode=0660
+SocketGroup=video
+
+[Install]
+WantedBy=sockets.target

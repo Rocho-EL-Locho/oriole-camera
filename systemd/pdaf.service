@@ -1,0 +1,23 @@
+# Runs Google's libgoog_pdaf2_core.so (Pixel 6 camera HAL) for libcamera (soft IPA, Af).
+# Bionic via the linker of the GPS environment (oriole-gnss), stubs for EGL/GLES/
+# nativewindow/sync (unused in the PDAF path of the GN1). Local to the Pixel 6 port (K.6e).
+[Unit]
+Description=Google's phase-detection autofocus (PDAF) for libcamera
+Requires=pdaf.socket
+After=pdaf.socket
+
+[Service]
+Environment=LD_LIBRARY_PATH=/usr/lib/gnss-oriole/root/system/lib64:/usr/lib/gnss-oriole/root/apex/com.android.runtime/lib64/bionic:/usr/lib/gnss-oriole/root/vendor/lib64:/usr/lib/gcam-oriole/pdaf-stubs:/usr/lib/gcam-oriole
+ExecStart=/usr/lib/gnss-oriole/root/apex/com.android.runtime/bin/linker64 /usr/lib/gcam-oriole/pdaf-service /usr/lib/gcam-oriole/libgoog_pdaf2_core.so
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
