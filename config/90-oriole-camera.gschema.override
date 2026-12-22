@@ -1,0 +1,3 @@
+# Pixel 6: Snapshot records with the video codec (gs101-mfc, linux-gs101 v7.3.9-r331) instead of x264 on the CPU.
+[org.gnome.Snapshot]
+enable-hardware-encoding=true

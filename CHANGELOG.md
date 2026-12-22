@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (2026-12-22)
+
+- GNOME Snapshot records videos with the hardware encoder by default (`enable-hardware-encoding`, GSettings override).
+  With the driver `gs101-mfc` of linux-gs101 v7.3.9-r331 it takes `v4l2h264enc`; without the driver it still finds x264.
+
 ## 1.0.0 (2026-12-18)
 
 First release as a separate repository, moved from `tools/` of the main project and from the private package `gcam-google-oriole` r3.

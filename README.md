@@ -36,6 +36,7 @@ The matching libcamera fork with the clients is [libcamera-gs101](https://github
 | `src/gcam-ae-service.c`, `src/gcam-ae-protocol.h` | gcam AE service and its protocol |
 | `src/pdaf-service.c`, `src/pdaf-protocol.h` | PDAF service and its protocol |
 | `systemd/` | socket and service units (`gcam-ae.*`, `pdaf.*`) |
+| `config/90-oriole-camera.gschema.override` | default for GNOME Snapshot: record videos with the hardware encoder (kernel r331 and later) |
 | `tools/gcam-ae-client.py`, `tools/pdaf-client.py` | test clients that speak the protocols over the socket |
 | `tools/gcam-ae-probe.c`, `tools/gcam-ae-test.c`, `tools/pdaf-test.c` | call Google's libraries directly (symbol check, synthetic scenes, captured PD frame) |
 | `tools/stubs.sh` | builds stub libraries (`libEGL`, `libGLESv2`, `libnativewindow`, `libsync`) that `libgoog_pdaf2_core.so` needs for loading |

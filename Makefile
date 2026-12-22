@@ -16,6 +16,8 @@ install:
 	for u in gcam-ae.socket gcam-ae.service pdaf.socket pdaf.service; do \
 		install -Dm644 systemd/$$u $(UNITDIR)/$$u; \
 	done
+	install -Dm644 config/90-oriole-camera.gschema.override \
+		$(DESTDIR)$(PREFIX)/share/glib-2.0/schemas/90-oriole-camera.gschema.override
 	mkdir -p $(UNITDIR)/sockets.target.wants
 	ln -sf ../gcam-ae.socket $(UNITDIR)/sockets.target.wants/gcam-ae.socket
 	ln -sf ../pdaf.socket $(UNITDIR)/sockets.target.wants/pdaf.socket
