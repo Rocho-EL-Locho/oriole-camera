@@ -25,13 +25,20 @@
 #define GCAM_AE_FULL 0		/* ProcessAeStats + factorization of the short TET, with grid data */
 #define GCAM_AE_FACTORIZE 1	/* only RunFactorizeTet for factorize_tet, no grid data */
 
+/*
+ * A place in the picture that counts more, e.g. where the user tapped: left,
+ * right, top and bottom in 1/255 of the picture. Older services ignore it.
+ */
+#define GCAM_AE_REGION(x0, x1, y0, y1) \
+	((uint32_t)(x0) | (uint32_t)(x1) << 8 | (uint32_t)(y0) << 16 | (uint32_t)(y1) << 24)
+
 struct gcam_ae_request {			/* 144 bytes, no padding */
 	uint32_t magic;
 	uint32_t kind;			/* GCAM_AE_FULL or GCAM_AE_FACTORIZE */
 	uint32_t zones_h;		/* bg_region_h_num */
 	uint32_t zones_v;		/* bg_region_v_num */
 	int32_t white_level;		/* saturation of the statistics (without black level) */
-	uint32_t reserved;
+	uint32_t region;		/* place to meter: GCAM_AE_REGION(), with region_weight */
 	int64_t timestamp_ns;
 
 	/* SensorInfo */
@@ -55,7 +62,7 @@ struct gcam_ae_request {			/* 144 bytes, no padding */
 	float min_exposure_time_ms;
 	float max_exposure_time_ms;
 	float factorize_tet;		/* only for GCAM_AE_FACTORIZE: TET to factorize */
-	uint32_t reserved2;
+	float region_weight;		/* 0 = no region, meter the whole picture (all older clients) */
 };
 
 struct gcam_ae_response {			/* 60 bytes */

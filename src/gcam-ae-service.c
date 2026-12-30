@@ -40,6 +40,10 @@ struct SensorInfo {			/* 0x28 */
 	uint8_t rest[0x28 - 0x24];
 };
 
+struct HalWeightedNormalizedRect {	/* 0x14 */
+	float x0, x1, y0, y1, weight;
+};
+
 struct HalAeStats {			/* 0x90 */
 	int32_t white_level_for_stats;
 	uint32_t h_num;
@@ -66,7 +70,7 @@ typedef int (*process_ae_stats_t)(const struct SensorInfo *si, float viewfinder_
 				  float manual_portrait_tet, float night_factor,
 				  float exposure_time_ms, float gain_applied_so_far,
 				  long timestamp_ns, const float *wb_gains_rggb, const float *rgb2rgb,
-				  const void *rects, int rect_count, const void *faces, int face_count,
+				  const struct HalWeightedNormalizedRect *rects, int rect_count, const void *faces, int face_count,
 				  int ux_mode, int log_level, const struct HalAeStats *stats,
 				  bool motion_metering_enable, const void *mm_cfg, const void *mm_data,
 				  const void *seg, struct ProcessAeStatsOutput *out);
@@ -134,6 +138,17 @@ static void sensor_info(const struct gcam_ae_request *a, struct SensorInfo *si)
 	si->f_number = a->f_number;
 }
 
+/* 1 = the client wants a place of the picture to count more */
+static int metering_region(const struct gcam_ae_request *a, struct HalWeightedNormalizedRect *r)
+{
+	r->x0 = (a->region & 0xff) / 255.0f;
+	r->x1 = (a->region >> 8 & 0xff) / 255.0f;
+	r->y0 = (a->region >> 16 & 0xff) / 255.0f;
+	r->y1 = (a->region >> 24) / 255.0f;
+	r->weight = a->region_weight;
+	return r->weight > 0.0f && r->weight <= 1000.0f && r->x1 > r->x0 && r->y1 > r->y0;
+}
+
 static void factorize_request(const struct gcam_ae_request *a, struct gcam_ae_response *w)
 {
 	struct SensorInfo si;
@@ -170,6 +185,9 @@ static void answer(const struct gcam_ae_request *a, struct gcam_ae_response *w)
 	st.sat_cnt_r = sat_cnt; st.sat_cnt_gr = sat_cnt + z;
 	st.sat_cnt_gb = sat_cnt + 2 * z; st.sat_cnt_b = sat_cnt + 3 * z;
 
+	struct HalWeightedNormalizedRect rect;
+	const int rects = metering_region(a, &rect);
+
 	struct ProcessAeStatsOutput out;
 	memset(&out, 0, sizeof(out));
 	memset(w, 0, sizeof(*w));
@@ -179,7 +197,7 @@ static void answer(const struct gcam_ae_request *a, struct gcam_ae_response *w)
 	w->rc_process = process(&si, a->viewfinder_display_tet, a->max_underexposure, 0.0f,
 				0.0f, 0.0f, 0.0f, a->night_factor, a->exposure_time_ms,
 				a->gain_applied_so_far, a->timestamp_ns, a->wb_rggb, a->rgb2rgb,
-				NULL, 0, NULL, 0, a->ux_mode, 0, &st, false, NULL, NULL, NULL, &out);
+				rects ? &rect : NULL, rects, NULL, 0, a->ux_mode, 0, &st, false, NULL, NULL, NULL, &out);
 	w->final_short_tet = out.final_short_tet;
 	w->final_long_tet = out.final_long_tet;
 	w->final_portrait_tet = out.final_portrait_tet;
